@@ -5,6 +5,9 @@
 #include "Globals.h"
 #include "WebDashboard.h"
 
+// Import Wi-Fi credentials from hidden secrets file
+#include "Secrets.h"
+
 unsigned long lastWifiCheck = 0;
 bool usingSecondary = false;
 bool wasDisconnected = false;

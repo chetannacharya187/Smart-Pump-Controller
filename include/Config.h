@@ -1,9 +1,6 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
-// Import Wi-Fi credentials from hidden secrets file
-#include "Secrets.h"
-
 // --- HARDWARE PINS ---
 const int RELAY_PIN = 4;
 const int SUMP_FLOAT_PIN = 19; 
