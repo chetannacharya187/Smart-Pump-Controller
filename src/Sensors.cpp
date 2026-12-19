@@ -103,13 +103,18 @@ void updateSensors(unsigned long currentMillis) {
         if (!relayState && !isSettling) {
           int drop = currentTankDistance - lastTrackedDistance;
           if (drop >= 2) { 
-            todayUsage += drop * LITERS_PER_CM;
+            if (todayUsage >= 0.0) {
+              todayUsage += drop * LITERS_PER_CM;
+              if (todayUsage > MAX_VALID_USAGE_L) {
+                todayUsage = -1.0; // Latch ERROR state for the day
+              }
+            }
             lastTrackedDistance = currentTankDistance;
           } else if (drop <= -2) {
             lastTrackedDistance = currentTankDistance;
           }
         } else {
-          lastTrackedDistance = currentTankDistance; // Keep baseline synced to sloshing water so drops are ignored
+          lastTrackedDistance = currentTankDistance;
         }
       }
     }

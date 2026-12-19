@@ -53,6 +53,8 @@ void handleStatus() {
   json += "\"topUpActive\":" + String(topUpActive) + ",";
   json += "\"todayUsage\":" + String((int)todayUsage) + ","; 
   json += "\"yesterdayUsage\":" + String((int)yesterdayUsage) + ",";
+  json += "\"todayRuns\":" + String(todayRuns) + ",";
+  json += "\"yesterdayRuns\":" + String(yesterdayRuns) + ",";
   json += "\"lastRunTime\":\"" + lastRunTime + "\",";
   json += "\"lastRunDuration\":" + String(lastRunDuration) + ",";
   json += "\"network\":\"" + (WiFi.status() == WL_CONNECTED ? WiFi.SSID() : String("Disconnected")) + "\"";

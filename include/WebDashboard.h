@@ -75,7 +75,6 @@ const char PAGE_HTML[] PROGMEM = R"=====(
     <div style="border-top: 1px solid #333; margin-top: 20px; padding-top: 20px; display: flex; justify-content: space-between; align-items: center;">
       <div style="text-align: left;">
         <div style="font-weight: bold; font-size: 16px;">Top-Up Mode (90%)</div>
-        <div style="font-size: 12px; color: #aaa;">Manual Toggle Only</div>
       </div>
       <label class="switch">
         <input type="checkbox" id="topUpToggle" onclick="handleTopUpClick(event)">
@@ -83,15 +82,16 @@ const char PAGE_HTML[] PROGMEM = R"=====(
       </label>
     </div>
 
-    <!-- NEW: Water Tracker for Dashboard -->
     <div class="usage-box" style="display: flex; justify-content: space-around; text-align: center;">
       <div>
         <div style="font-size: 14px; color: #aaa; margin-bottom: 5px;">Yesterday</div>
         <div class="usage-val" style="color: #888;"><span id="yesterdayVal">0</span> L</div>
+        <div style="font-size: 13px; color: #888; margin-top: 4px;">Runs: <span id="yesterdayRunsVal">0</span></div>
       </div>
       <div>
         <div style="font-size: 14px; color: #aaa; margin-bottom: 5px;">Today</div>
         <div class="usage-val"><span id="usageVal">0</span> L</div>
+        <div style="font-size: 13px; color: #aaa; margin-top: 4px;">Runs: <span id="todayRunsVal">0</span></div>
       </div>
     </div>
 
@@ -201,8 +201,10 @@ const char PAGE_HTML[] PROGMEM = R"=====(
         }
 
         document.getElementById('topUpToggle').checked = (data.topUpActive === 1);
-        document.getElementById('usageVal').innerText = data.todayUsage;
-        document.getElementById('yesterdayVal').innerText = data.yesterdayUsage;
+        document.getElementById('usageVal').innerText = (data.todayUsage < 0) ? "ERROR" : data.todayUsage;
+        document.getElementById('yesterdayVal').innerText = (data.yesterdayUsage < 0) ? "ERROR" : data.yesterdayUsage;
+        document.getElementById('todayRunsVal').innerText = data.todayRuns;
+        document.getElementById('yesterdayRunsVal').innerText = data.yesterdayRuns;
         document.getElementById('networkName').innerText = data.network;
       });
     }

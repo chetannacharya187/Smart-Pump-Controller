@@ -40,6 +40,8 @@ unsigned long webOverrideStartTime = 0;
 
 String lastRunTime = "--:--";
 int lastRunDuration = 0;
+int todayRuns = 0;
+int yesterdayRuns = 0;
 
 // --- LOCAL VARIABLES ---
 float lastSavedUsage = 0.0;
@@ -70,6 +72,8 @@ void setup() {
   preferences.begin("waterData", false);
   todayUsage = preferences.getFloat("today", 0.0);
   yesterdayUsage = preferences.getFloat("yesterday", 0.0);
+  todayRuns = preferences.getInt("todayRuns", 0);
+  yesterdayRuns = preferences.getInt("yestRuns", 0);
   lastSavedUsage = todayUsage;
 
   // Connect to Internet
@@ -83,10 +87,14 @@ void loop() {
 
   unsigned long currentMillis = millis();
 
-  // Edge detection
+  // Edge detection for motor start/stop
   static bool lastRelayState = false;
   if (relayState && !lastRelayState) {
     motorStartTime = currentMillis;
+    if (autoMode) {
+      todayRuns++;
+      preferences.putInt("todayRuns", todayRuns);
+    }
     lastRelayState = true;
   } else if (!relayState && lastRelayState) {
     
@@ -116,8 +124,12 @@ void loop() {
   // 1. UPDATE SENSORS
   updateSensors(currentMillis);
 
-  // 2. MEMORY WEAR-LEVELING
-  if (todayUsage - lastSavedUsage >= 250.0) {
+  // 2. MEMORY WEAR-LEVELING & ERROR LATCH SAVE
+  if (todayUsage < 0.0 && lastSavedUsage >= 0.0) {
+    preferences.putFloat("today", -1.0);
+    lastSavedUsage = -1.0;
+    Serial.println("FLASH SAVED: Usage limit exceeded (ERROR latched).");
+  } else if (todayUsage >= 0.0 && (todayUsage - lastSavedUsage >= 250.0)) {
     preferences.putFloat("today", todayUsage);
     lastSavedUsage = todayUsage;
     Serial.println("FLASH SAVED: 250L Milestone Reached.");
@@ -129,20 +141,22 @@ void loop() {
     lastTimeCheck = currentMillis;
     struct tm timeinfo;
     if (getLocalTime(&timeinfo, 0)) { 
-      
-      // Midnight Reset (Keep this to track daily usage)
+      currentHour = timeinfo.tm_hour;
+
       if (currentDay == -1) {
         currentDay = timeinfo.tm_mday;
       } else if (currentDay != timeinfo.tm_mday) {
         yesterdayUsage = todayUsage;
         todayUsage = 0.0;
         lastSavedUsage = 0.0;
+        yesterdayRuns = todayRuns;
+        todayRuns = 0;
         preferences.putFloat("yesterday", yesterdayUsage);
         preferences.putFloat("today", 0.0);
+        preferences.putInt("yestRuns", yesterdayRuns);
+        preferences.putInt("todayRuns", 0);
         currentDay = timeinfo.tm_mday;
       }
-      
-      // (The automatic 11PM-7AM top-up logic has been removed from here)
     }
   }
 

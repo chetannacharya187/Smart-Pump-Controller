@@ -47,39 +47,22 @@ void updateDisplay(unsigned long currentMillis) {
       else r1 += "WATER AVAIL";
     }
 
-    // Row 2: Today
-    String r2 = "TODAY USED: " + String((int)todayUsage) + " L";
+    // Row 2: Today Pump Runs
+    String r2 = "PUMP RUNS TODAY: " + String(todayRuns);
 
-    // Row 3: Cycling Gamification (3 States)
+    // Row 3: Cycling Yesterday Runs & Last Run (2 States)
     static int row3State = 0;
-    if (currentMillis - lastRow3Cycle >= 7000) { // Cycles every 7 seconds
+    if (currentMillis - lastRow3Cycle >= 7000) {
       lastRow3Cycle = currentMillis;
-      row3State = (row3State + 1) % 3;
+      row3State = (row3State + 1) % 2;
     }
     
     String r3 = "";
-    if (row3State == 1) {
-      r3 = "YEST: " + String((int)yesterdayUsage) + " L";
-    } else if (row3State == 2) {
+    if (row3State == 0) {
+      r3 = "YEST RUNS: " + String(yesterdayRuns);
+    } else {
       if (lastRunDuration == 0) r3 = "LAST RUN: NEVER";
       else r3 = "RUN: " + lastRunTime + " (" + String(lastRunDuration / 60) + "m)";
-    } else {
-      if (currentHour == -1) {
-        r3 = "WAITING FOR TIME...";
-      } else if (currentHour < 12) { 
-        if (todayUsage < 200) r3 = ">> GOOD MORNING! <<";
-        else r3 = ">> HIGH MORNING USE!";
-      } else { 
-        if (yesterdayUsage > 50) {
-          if (todayUsage < (yesterdayUsage * 0.8)) r3 = ">> SAVING WATER! <<";
-          else if (todayUsage <= yesterdayUsage) r3 = ">> ON TRACK! <<";
-          else r3 = ">> OVER YESTERDAY! <<";
-        } else {
-          if (todayUsage <= 400) r3 = ">> GREAT JOB! <<";
-          else if (todayUsage <= 800) r3 = ">> NORMAL USAGE <<";
-          else r3 = ">> HIGH USAGE! <<";
-        }
-      }
     }
 
     lcd.setCursor(0, 0); lcd.print(padLine(r0));

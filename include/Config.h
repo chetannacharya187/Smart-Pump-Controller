@@ -11,6 +11,7 @@ const int ECHO_PIN = 18;
 const int TANK_EMPTY_CM = 108; 
 const int TANK_FULL_CM = 23;   
 const float LITERS_PER_CM = 19.2; 
+const float MAX_VALID_USAGE_L = 4000.0;
 
 // --- TIMERS (in milliseconds) ---
 const unsigned long FLOW_CHECK_INTERVAL = 4UL * 60UL * 1000UL; 

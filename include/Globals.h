@@ -35,5 +35,7 @@ extern unsigned long webOverrideStartTime;
 
 extern String lastRunTime;
 extern int lastRunDuration;
+extern int todayRuns;
+extern int yesterdayRuns;
 
 #endif
