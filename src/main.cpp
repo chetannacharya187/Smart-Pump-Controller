@@ -7,7 +7,7 @@
 
 #include "Config.h"
 #include "Globals.h"
-#include "Network.h"
+#include "PumpNetwork.h"
 #include "Sensors.h"
 #include "Display.h"
 

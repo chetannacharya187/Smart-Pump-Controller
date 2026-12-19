@@ -1,5 +1,5 @@
-#ifndef NETWORK_H
-#define NETWORK_H
+#ifndef PUMP_NETWORK_H
+#define PUMP_NETWORK_H
 
 void setupNetwork();
 void handleWiFi();
