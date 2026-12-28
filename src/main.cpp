@@ -42,6 +42,8 @@ String lastRunTime = "--:--";
 int lastRunDuration = 0;
 int todayRuns = 0;
 int yesterdayRuns = 0;
+int todayRunTime = 0;
+int yesterdayRunTime = 0;
 
 // --- LOCAL VARIABLES ---
 float lastSavedUsage = 0.0;
@@ -74,6 +76,8 @@ void setup() {
   yesterdayUsage = preferences.getFloat("yesterday", 0.0);
   todayRuns = preferences.getInt("todayRuns", 0);
   yesterdayRuns = preferences.getInt("yestRuns", 0);
+  todayRunTime = preferences.getInt("todayTime", 0);
+  yesterdayRunTime = preferences.getInt("yestTime", 0);
   lastSavedUsage = todayUsage;
 
   // Connect to Internet
@@ -89,25 +93,29 @@ void loop() {
 
   // Edge detection for motor start/stop
   static bool lastRelayState = false;
+  static bool currentRunIsAuto = false;
   if (relayState && !lastRelayState) {
     motorStartTime = currentMillis;
-    if (autoMode) {
+    currentRunIsAuto = autoMode;
+    if (currentRunIsAuto) {
       todayRuns++;
       preferences.putInt("todayRuns", todayRuns);
     }
     lastRelayState = true;
   } else if (!relayState && lastRelayState) {
-    
-    // THE MOTOR JUST TURNED OFF: Capture the duration and time
     lastRunDuration = (currentMillis - motorStartTime) / 1000;
-    
+    if (currentRunIsAuto) {
+      todayRunTime += lastRunDuration;
+      preferences.putInt("todayTime", todayRunTime);
+      currentRunIsAuto = false;
+    }
+
     struct tm timeinfo;
     if (getLocalTime(&timeinfo, 0)) {
       char timeBuff[10];
-      strftime(timeBuff, sizeof(timeBuff), "%I:%M %p", &timeinfo); // e.g., 02:30 PM
+      strftime(timeBuff, sizeof(timeBuff), "%I:%M %p", &timeinfo);
       lastRunTime = String(timeBuff);
     }
-    
     lastRelayState = false;
   }
 
@@ -151,10 +159,14 @@ void loop() {
         lastSavedUsage = 0.0;
         yesterdayRuns = todayRuns;
         todayRuns = 0;
+        yesterdayRunTime = todayRunTime;
+        todayRunTime = 0;
         preferences.putFloat("yesterday", yesterdayUsage);
         preferences.putFloat("today", 0.0);
         preferences.putInt("yestRuns", yesterdayRuns);
         preferences.putInt("todayRuns", 0);
+        preferences.putInt("yestTime", yesterdayRunTime);
+        preferences.putInt("todayTime", 0);
         currentDay = timeinfo.tm_mday;
       }
     }

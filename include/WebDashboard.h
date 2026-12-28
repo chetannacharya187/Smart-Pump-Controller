@@ -203,6 +203,8 @@ const char PAGE_HTML[] PROGMEM = R"=====(
         document.getElementById('topUpToggle').checked = (data.topUpActive === 1);
         document.getElementById('usageVal').innerText = (data.todayUsage < 0) ? "ERROR" : data.todayUsage;
         document.getElementById('yesterdayVal').innerText = (data.yesterdayUsage < 0) ? "ERROR" : data.yesterdayUsage;
+        document.getElementById('todayRunsVal').innerText = data.todayRuns + " (" + formatTime(data.todayRunTime) + ")";
+        document.getElementById('yesterdayRunsVal').innerText = data.yesterdayRuns + " (" + formatTime(data.yesterdayRunTime) + ")";
         document.getElementById('todayRunsVal').innerText = data.todayRuns;
         document.getElementById('yesterdayRunsVal').innerText = data.yesterdayRuns;
         document.getElementById('networkName').innerText = data.network;

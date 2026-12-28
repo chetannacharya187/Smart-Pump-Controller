@@ -37,5 +37,7 @@ extern String lastRunTime;
 extern int lastRunDuration;
 extern int todayRuns;
 extern int yesterdayRuns;
+extern int todayRunTime;
+extern int yesterdayRunTime;
 
 #endif

@@ -9,6 +9,7 @@ unsigned long lastRow3Cycle = 0;
 bool showYesterday = false;
 
 String padLine(String txt) {
+  if (txt.length() > 20) txt = txt.substring(0, 20);
   while(txt.length() < 20) { txt += " "; }
   return txt;
 }
@@ -47,8 +48,8 @@ void updateDisplay(unsigned long currentMillis) {
       else r1 += "WATER AVAIL";
     }
 
-    // Row 2: Today Pump Runs
-    String r2 = "PUMP RUNS TODAY: " + String(todayRuns);
+    // Row 2: Today Pump Runs & Total Runtime (minutes)
+    String r2 = "TODAY: " + String(todayRuns) + " RUNS (" + String(todayRunTime / 60) + "m)";
 
     // Row 3: Cycling Yesterday Runs & Last Run (2 States)
     static int row3State = 0;
@@ -59,7 +60,7 @@ void updateDisplay(unsigned long currentMillis) {
     
     String r3 = "";
     if (row3State == 0) {
-      r3 = "YEST RUNS: " + String(yesterdayRuns);
+      r3 = "YEST: " + String(yesterdayRuns) + " RUNS (" + String(yesterdayRunTime / 60) + "m)";
     } else {
       if (lastRunDuration == 0) r3 = "LAST RUN: NEVER";
       else r3 = "RUN: " + lastRunTime + " (" + String(lastRunDuration / 60) + "m)";
